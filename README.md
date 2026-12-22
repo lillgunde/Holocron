@@ -2,6 +2,8 @@
 
 A self-contained, phone-first Web UI for controlling **mpv** on Windows in real time over mpv's JSON IPC named pipe. The UI is modeled after the visual feel/UX of the Tesseract VP demo (dark control panel, pills/sliders, live telemetry, pinned controls) and mapped to real **mpv/libplacebo (`vo=gpu-next`)** properties.
 
+<img src="assets/webui_preview_1.png" alt="App demo screenshot" width="600">
+
 ## What this does
 
 - Runs a local Python web server (`http://127.0.0.1:8080`) with an embedded frontend.
