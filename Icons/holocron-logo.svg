@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 3 86 94" width="128" height="128" fill="none">
+  <defs>
+    <mask id="play-cutout">
+      <rect width="100" height="100" fill="white" />
+      <path d="M 41 34.5 C 41 32.8 42.8 31.8 44.3 32.6 L 68.5 47.6 C 69.9 48.5 69.9 50.5 68.5 51.4 L 44.3 66.4 C 42.8 67.2 41 66.2 41 64.5 Z" fill="black" />
+    </mask>
+  </defs>
+
+  <!-- Outer 6 segmented hexagonal brackets -->
+  <g fill="#5C636E">
+    <polygon points="48,4 48,17 42,13.5 23,24.5 29,28 19,34 8,27.5" />
+    <polygon points="52,4 52,17 58,13.5 77,24.5 71,28 81,34 92,27.5" />
+    <polygon points="92,32 81,38.5 87,42 87,58 81,61.5 92,68" />
+    <polygon points="92,72.5 81,66 71,72 77,75.5 58,86.5 52,83 52,96" />
+    <polygon points="48,96 48,83 42,86.5 23,75.5 29,72 19,66 8,72.5" />
+    <polygon points="8,68 19,61.5 13,58 13,42 19,38.5 8,32" />
+  </g>
+
+  <!-- Inner isometric cube with negative-space play cutout -->
+  <g mask="url(#play-cutout)">
+    <!-- Top face (subtle slate highlight) -->
+    <polygon points="50,21 75,35.5 50,49.5 25,35.5" fill="#707784" />
+    <!-- Left face (deep charcoal) -->
+    <polygon points="23,39 48,53 48,79 23,64.5" fill="#4E545E" />
+    <!-- Right face (mid charcoal) -->
+    <polygon points="77,39 52,53 52,79 77,64.5" fill="#5F6672" />
+  </g>
+</svg>

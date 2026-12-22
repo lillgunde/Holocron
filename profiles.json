@@ -1,0 +1,93 @@
+{
+  "profiles": [
+    {
+      "id": "p-hdr-cinema",
+      "name": "2.35 HDR Cinema (Luna)",
+      "settings": {
+        "target-peak": 140,
+        "tone-mapping": "bt.2390",
+        "tone-mapping-param": 0.0,
+        "hdr-compute-peak": "yes",
+        "hdr-peak-percentile": 99.995,
+        "hdr-scene-threshold-low": 5.5,
+        "hdr-scene-threshold-high": 10.0,
+        "gamut-mapping-mode": "perceptual",
+        "deband": "yes",
+        "deband-iterations": 2,
+        "deband-threshold": 32,
+        "video-aspect-override": "2.35",
+        "video-margin-ratio-top": 0.1305,
+        "video-margin-ratio-bottom": 0.1305,
+        "video-margin-ratio-left": 0.0,
+        "video-margin-ratio-right": 0.0,
+        "sub-use-margins": "yes",
+        "scale": "ewa_lanczossharp",
+        "cscale": "ewa_lanczos",
+        "scale-antiring": 0.7,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "gamma": 0,
+        "lut": ""
+      }
+    },
+    {
+      "id": "p-sdr-stretch",
+      "name": "2.35 SDR Stretched",
+      "settings": {
+        "target-peak": 140,
+        "tone-mapping": "bt.2390",
+        "tone-mapping-param": 0.0,
+        "hdr-compute-peak": "no",
+        "gamut-mapping-mode": "perceptual",
+        "deband": "no",
+        "video-aspect-override": "2.35",
+        "video-margin-ratio-top": 0.1305,
+        "video-margin-ratio-bottom": 0.1305,
+        "video-margin-ratio-left": 0.0,
+        "video-margin-ratio-right": 0.0,
+        "sub-use-margins": "yes",
+        "scale": "ewa_lanczossharp",
+        "cscale": "ewa_lanczos",
+        "scale-antiring": 0.7,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "gamma": 0,
+        "lut": ""
+      }
+    },
+    {
+      "id": "p-native",
+      "name": "16:9 Native",
+      "settings": {
+        "target-peak": 140,
+        "tone-mapping": "bt.2390",
+        "tone-mapping-param": 0.0,
+        "hdr-compute-peak": "yes",
+        "gamut-mapping-mode": "perceptual",
+        "deband": "no",
+        "video-aspect-override": "-1",
+        "video-margin-ratio-top": 0.0,
+        "video-margin-ratio-bottom": 0.0,
+        "video-margin-ratio-left": 0.0,
+        "video-margin-ratio-right": 0.0,
+        "sub-use-margins": "no",
+        "scale": "ewa_lanczossharp",
+        "cscale": "ewa_lanczos",
+        "scale-antiring": 0.7,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "gamma": 0,
+        "lut": ""
+      }
+    }
+  ],
+  "auto_rules": {
+    "HDR10 / PQ": "p-hdr-cinema",
+    "Dolby Vision": "p-hdr-cinema",
+    "HLG": "p-hdr-cinema",
+    "SDR": "p-sdr-stretch"
+  }
+}

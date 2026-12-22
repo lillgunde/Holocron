@@ -1,91 +1,189 @@
-# Holocron
-**Holocron** is a self-contained, zero-dependency WebUI and Windows system tray controller for [mpv](https://mpv.io). Designed with home theaters and projectors in mind, it connects to mpv's Windows named-pipe JSON IPC server to provide live HDR tone-mapping telemetry, pixel-accurate screen masking, automatic display refresh-rate and Windows HDR switching, and real-time `vo=gpu-next` image processing.
+﻿# MPV WebUI (Tesseract-style) for Windows
 
-*(Tip: Add a screenshot or GIF of the WebUI right here!)*
+A self-contained, phone-first Web UI for controlling **mpv** on Windows in real time over mpv's JSON IPC named pipe. The UI is modeled after the visual feel/UX of the Tesseract VP demo (dark control panel, pills/sliders, live telemetry, pinned controls) and mapped to real **mpv/libplacebo (`vo=gpu-next`)** properties.
 
----
+## What this does
 
-## Key Features
+- Runs a local Python web server (`http://0.0.0.0:8080`) with an embedded frontend.
+- Connects to mpv via Windows named pipe JSON IPC (`\\.\pipe\mpvsocket`).
+- Sends `set_property` changes immediately (throttled ~30ms for sliders).
+- Polls mpv state for live telemetry (signal, peaks, fps, codec, VO, drops, etc.).
+- Saves named profiles and auto-applies profiles by signal type (HDR10/PQ, DV heuristic, HLG, SDR).
+- Can write managed settings into your real `mpv.conf` while preserving unrelated lines/comments (creates a timestamped `.bak-*` backup first).
 
-* **Zero External Dependencies:** Built entirely with the Python 3 standard library—no `pip install`, Node.js, or external web frameworks required.
-* **Live HDR Tone-Mapping & Telemetry:**
-  * Real-time SVG tone-curve visualization mapping source mastering peaks (`max-luma` / `MaxCLL`) to your display's target peak nits.
-  * Live switching between **Tone Map HDR** and **Passthrough HDR** (automatically toggling Windows Advanced Color / HDR on the monitor running mpv).
-  * Full control over `bt.2390`, `spline`, `st2094-40`, `reinhard`, and `clip` curves, knee/slope tuning, dynamic peak detection (`hdr-compute-peak`), and contrast recovery presets.
-* **Projector & Screen Aspect Controls:**
-  * Pixel-accurate Top, Bottom, Left, and Right screen masking using scale/pan transforms with an interactive screen preview diagram.
-  * **Stretch to Fill** toggle for anamorphic setups and subtitle margin locking (`sub-use-margins`).
-  * One-click black-bar removal via `autocrop.lua`.
-* **Display Automation (Windows):**
-  * **Auto Refresh Rate Switching:** Matches the active monitor's refresh rate (e.g., 23.976, 24, 25, 50, 59.94, 60 Hz) to the video's frame rate and restores the desktop rate when playback stops.
-  * **Auto Gamut Switching:** Automatically switches `target-prim` between BT.2020 and BT.709 based on the incoming signal.
-* **Image Processing & Output:** Live tuning for luma/chroma upscalers (`ewa_lanczossharp`, `ewa_lanczos`), anti-ringing, debanding, dithering algorithms (`fruit`, `ordered`, `error-diffusion`), target TRC (`Gamma 2.2` / `BT.1886`), and 3D `.cube` LUTs.
-* **HTPC Playback & Diagnostics:** Remote playback controls, audio/subtitle track switching, live input/output stream metadata, and a real-time performance monitor (render times, CPU/GPU load & temps, and 10-minute frame-drop counters).
-* **Windows System Tray Mode:** Runs quietly in the Windows notification area (similar to madVR) with single-instance protection.
+## Files
 
----
+All files are in this folder:
 
-## Prerequisites
+- `server.py` — Python stdlib HTTP server + mpv IPC bridge + embedded UI
+- `start_webui.bat` — one-click Windows launcher (shows local LAN URL)
+- `mpv.conf.example` — example mpv config tuned for HTPC + `gpu-next` + IPC
+- `config.json` — runtime config (created automatically)
+- `profiles.json` — saved profiles + auto-load rules (created automatically)
 
-* **Windows 10 / 11** (Windows APIs are used for named-pipe IPC, display refresh-rate switching, Windows HDR toggling, and system tray integration; basic console mode works cross-platform).
-* **Python 3.10+** (no third-party packages required).
-* **mpv** configured with `vo=gpu-next` and the JSON IPC server enabled.
-* *(Optional)* [`autocrop.lua`](https://github.com) in your mpv `scripts` folder to use the **Remove black bars** button.
+## Requirements
 
----
+- Windows
+- Python 3.8+ installed (`py` launcher recommended)
+- mpv for Windows (with `gpu-next` / libplacebo support)
 
-## Setup
+No Node.js, no npm, no pip packages.
 
-### 1. Configure `mpv.conf`
-Add the following lines to your `mpv.conf` (typically located at `%APPDATA%\mpv\mpv.conf` or `portable_config\mpv.conf`) so Holocron can communicate with mpv:
+## 1) Configure mpv
+
+Copy the relevant settings from `mpv.conf.example` into your mpv config.
+
+### Where `mpv.conf` usually lives
+
+- `%APPDATA%\mpv\mpv.conf` (most common)
+- or `portable_config\mpv.conf` next to `mpv.exe`
+
+The important line for this WebUI is:
 
 ```ini
 input-ipc-server=\\.\pipe\mpvsocket
 ```
 
-### 2. Clone the Repository
-```bash
-git clone https://github.com<your-username>/holocron.git
-cd holocron
+The example also includes:
+
+```ini
+osc=no
+osd-level=0
+vo=gpu-next
+gpu-api=vulkan
+hwdec=d3d11va-copy
+scale=ewa_lanczossharp
+tone-mapping=bt.2390
+video-aspect-override=2.35
+sub-use-margins=yes
 ```
 
----
+Adjust the CIH margin values to your actual screen/mask.
 
-## Usage
+## 2) Install `autocrop.lua` (for "Strip Black Bars Now")
 
-### Quick Start (Windows)
-Double-click **`start_webui.bat`** in the project folder to launch Holocron.
+The Aspect tab's **Strip Black Bars Now** button triggers:
 
-By default, the WebUI runs on **`http://127.0.0.1:8080`** (and is also accessible from a phone or tablet on your local network via `http://<YOUR-PC-IP>:8080`).
+- mpv command: `script-binding autocrop/toggle_crop`
 
-### Advanced Launch Options
-If you prefer running the Python script directly from a terminal or shortcut:
+To make that work, place `autocrop.lua` in one of these locations:
 
-* **Windows System Tray Mode** (launches in the notification area and opens your browser):
-  ```bash
-  python server.py --tray
-  ```
-* **Silent Background Tray Mode** (ideal for a Windows Startup shortcut):
-  ```bash
-  pythonw.exe server.py --tray --no-browser
-  ```
-* **Console / Debug Mode**:
-  ```bash
-  python server.py
-  ```
+- `%APPDATA%\mpv\scripts\autocrop.lua`
+- or `portable_config\scripts\autocrop.lua`
 
----
+You can use the common mpv autocrop script (community script) named `autocrop.lua` that exposes the `autocrop/toggle_crop` script binding. If the script is missing, the button will not have an effect (other UI controls still work).
 
-## Configuration & Saved Files
+## 3) Start mpv (with IPC enabled)
 
-Holocron automatically creates and manages three JSON files in its root directory:
+Start mpv normally after updating `mpv.conf`. For a quick manual test, you can also run:
 
-* `webui_settings.json` — Stores your saved settings when clicking **Save settings** in the top bar and automatically reapplies them whenever mpv connects.
-* `config.json` — Stores the IPC pipe path (`\\.\pipe\mpvsocket`), `mpv.conf` path, and profile preferences.
-* `profiles.json` — Stores custom profiles and signal-based auto-apply rules (`HDR10 / PQ`, `Dolby Vision`, `HLG`, `SDR`).
+```bat
+mpv --input-ipc-server=\\.\pipe\mpvsocket --vo=gpu-next --gpu-api=vulkan "C:\path\to\movie.mkv"
+```
 
----
+If mpv is not running, the WebUI will stay in **Disconnected (preview mode)** and still let you browse the interface.
 
-## License
+## 4) Start the WebUI
 
-[MIT](LICENSE)
+Double-click:
+
+- `start_webui.bat`
+
+Or run manually:
+
+```bat
+py -3 server.py
+```
+
+Then open:
+
+- On the same PC: `http://127.0.0.1:8080`
+- On phone/tablet (same LAN): `http://<your-pc-ip>:8080`
+
+The launcher prints the local LAN URL.
+
+## UI overview (mapped to mpv)
+
+### Tone Mapping tab
+- **Target Peak Brightness** -> `target-peak` (50-300 nits, step 5)
+- **Tone Mapping Curve** -> `tone-mapping` (`bt.2390`, `spline`, `st2094-40`, `reinhard`, `clip`)
+- **Tone Mapping Param** -> `tone-mapping-param`
+- **Dynamic Peak Detection** -> `hdr-compute-peak`
+- **Peak Percentile** -> `hdr-peak-percentile`
+- **Scene thresholds** -> `hdr-scene-threshold-low` / `hdr-scene-threshold-high`
+- **Gamut Mapping** -> `gamut-mapping-mode`
+- **Deband** -> `deband`, `deband-iterations`, `deband-threshold`
+- Live SVG curve preview + measured peak (`video-params/sig-peak` / `max-luma`) vs `target-peak`
+- SDR banner when playing SDR (`video-params/gamma` indicates SDR)
+
+### Aspect tab (2.35:1 CIH / masking)
+- **Margins** -> `video-margin-ratio-top/bottom/left/right` (0.0000-0.2500, step 0.0005)
+- **Aspect mode** -> `video-aspect-override` (`2.35`, `-1` native, `1.7778`)
+- **Strip Black Bars Now** -> `script-binding autocrop/toggle_crop`
+- **Reset Crop** -> sets `video-crop` to `""`
+- **Subtitle margin lock** -> `sub-use-margins`
+- Live SVG diagram showing panel, 2.35 frame guide, active picture, black bars, and masks
+
+### Calibration tab
+- **Scale** -> `scale`
+- **Chroma scale** -> `cscale`
+- **Anti-ringing** -> `scale-antiring`
+- **Downscale** -> `dscale`
+- **3D LUT** -> `lut` (path to `.cube`) + clear
+- **Brightness/Contrast/Saturation/Gamma** -> mpv properties
+- Built-in `lavfi://` test patterns:
+  - 2.35:1 geometry/mask alignment grid
+  - White/black clipping bars
+  - HDR/PQ-style grayscale ramp (visual pattern)
+  - 50% gray field
+- **Stop Pattern / Resume** attempts `playlist-prev` (weak)
+
+### Profiles tab
+- Save/load/rename/delete profiles in `profiles.json`
+- Auto-load rules by signal type (polled by backend)
+- Configurable `mpv.conf` path
+- **Save Current Settings to mpv.conf** (preserves unrelated lines/comments, creates `.bak-*` backup)
+- Download/restore backup JSON
+
+### Info tab
+- Signal chain readout (codec, resolution/FPS, primaries/matrix/transfer, VO, hwdec, drops)
+- Playback controls: play/pause, seek +/-30s, chapter prev/next
+- Audio/subtitle track selectors (`aid` / `sid`)
+
+## Auto-start WebUI at Windows login (optional)
+
+### Option A: Startup folder (simple)
+
+1. Press `Win + R`, type `shell:startup`, press Enter.
+2. Create a shortcut to `start_webui.bat` in that folder.
+
+The WebUI will start when you log in.
+
+### Option B: Task Scheduler (more control)
+
+Create a task that runs:
+
+- Program: `cmd.exe`
+- Arguments: `/c "C:\Users\Christian\Documents\Default Project\MPV webUI\start_webui.bat"`
+- Trigger: At log on
+
+You can also start mpv the same way (with your preferred script/launcher) so both are ready for HTPC use.
+
+## Notes / troubleshooting
+
+- **Disconnected**: make sure mpv was started with `input-ipc-server=\\.\pipe\mpvsocket` and that the pipe name matches the UI/config.
+- **Firewall**: to open from a phone/tablet, allow inbound Python on port `8080` on your private network.
+- **"Strip Black Bars" does nothing**: install `autocrop.lua` in `mpv\scripts` and confirm it provides `autocrop/toggle_crop`.
+- **Some properties unavailable**: when no file is playing, mpv may report unknown properties; the UI handles this and will update once playback starts.
+- **HDR peak readout is "—"**: not all files expose `video-params/sig-peak`/`max-luma`. The UI still controls tone mapping settings.
+
+## Safety / scope
+
+This project is intentionally small and local:
+
+- No external dependencies
+- No cloud services
+- No build step
+- Uses only stdlib Python and mpv IPC
+
+It is designed for local HTPC control on a trusted LAN.

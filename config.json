@@ -1,0 +1,5 @@
+{
+  "pipe": "\\\\.\\pipe\\mpvsocket",
+  "mpv_conf_path": "C:\\Users\\Christian\\AppData\\Roaming\\mpv\\mpv.conf",
+  "auto_apply_profiles": true
+}
