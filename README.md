@@ -4,7 +4,7 @@ A self-contained, phone-first Web UI for controlling **mpv** on Windows in real 
 
 ## What this does
 
-- Runs a local Python web server (`http://0.0.0.0:8080`) with an embedded frontend.
+- Runs a local Python web server (`http://127.0.0.1:8080`) with an embedded frontend.
 - Connects to mpv via Windows named pipe JSON IPC (`\\.\pipe\mpvsocket`).
 - Sends `set_property` changes immediately (throttled ~30ms for sliders).
 - Polls mpv state for live telemetry (signal, peaks, fps, codec, VO, drops, etc.).
