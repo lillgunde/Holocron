@@ -1,4 +1,4 @@
-﻿# MPV WebUI (Tesseract-style) for Windows
+﻿# MPV WebUI for Windows
 
 A self-contained, phone-first Web UI for controlling **mpv** on Windows in real time over mpv's JSON IPC named pipe. The UI is modeled after the visual feel/UX of the Tesseract VP demo (dark control panel, pills/sliders, live telemetry, pinned controls) and mapped to real **mpv/libplacebo (`vo=gpu-next`)** properties.
 
