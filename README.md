@@ -164,7 +164,7 @@ The WebUI will start when you log in.
 Create a task that runs:
 
 - Program: `cmd.exe`
-- Arguments: `/c "C:\Users\Christian\Documents\Default Project\MPV webUI\start_webui.bat"`
+- Arguments: `/c "%USERPROFILE%\Documents\Default Project\MPV webUI\start_webui.bat"`
 - Trigger: At log on
 
 You can also start mpv the same way (with your preferred script/launcher) so both are ready for HTPC use.
